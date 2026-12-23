@@ -414,7 +414,7 @@ const show=(t,p,b)=>{box.innerHTML='<b></b><p></p>';box.children[0].textContent=
 const later=['나중에',()=>{box.hidden=true;try{localStorage.setItem('cardtech-noinst',1)}catch{}}];
 if(app);else if(kk)show('카카오톡 밖에서 열어 주세요','여기서 넣은 기록은 앱으로 옮겨지지 않습니다. 브라우저로 연 뒤 홈 화면에 추가하세요.',[['브라우저로 열기',()=>location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href)]]);
 else if(other)show('브라우저로 열어 주세요','메뉴에서 다른 브라우저로 열기를 고른 뒤 홈 화면에 추가하세요.',[]);
-else if(!no&&ios)show('홈 화면에 추가하고 쓰세요','공유 버튼(네모에 위쪽 화살표)을 누르고 목록을 아래로 내려 홈 화면에 추가를 고르세요. 없으면 맨 아래 동작 편집에서 추가할 수 있습니다. 공유 버튼이 안 보이면 점 세 개 버튼 안에 있습니다. 추가한 아이콘으로 열어서 카드를 넣어야 기록이 이어집니다.',[later]);
+else if(!no&&ios)show('홈 화면에 추가하고 쓰세요','1. 아래 주소창 왼쪽의 줄 모양 버튼을 누르고 공유를 고르세요. 공유 버튼(네모에 위쪽 화살표)이 바로 보이면 그것을 누르세요. 2. 목록을 내려 홈 화면에 추가를 고르세요. 없으면 맨 아래 동작 편집에 있습니다. 3. 추가한 아이콘으로 열어서 카드를 넣으세요.',[later]);
 else if(!no&&/Android/.test(ua))show('홈 화면에 추가하고 쓰세요','브라우저 메뉴에서 홈 화면에 추가 또는 앱 설치를 고르세요.',[later]);
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;if(!no&&!kk&&!other)show('앱으로 설치하세요','홈 화면 아이콘으로 바로 열 수 있습니다.',[['설치하기',async()=>{ev.prompt();const c=await ev.userChoice;if(c.outcome=='accepted')box.hidden=true}],later])});
 addEventListener('appinstalled',()=>box.hidden=true)}

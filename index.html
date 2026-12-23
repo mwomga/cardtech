@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>카테크 노트</title>
+<meta name="description" content="카드사별 캐시백, 해지일, 재신청일을 관리하는 카테크 노트"><meta name="theme-color" content="#ff4a1c"><meta name="robots" content="noindex"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="카테크 노트"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#120d0b);--ink:light-dark(#111,#f6efec);--sub:light-dark(#5c5653,#b5a9a3);--line:light-dark(#dcd7d4,#3a2f2a);--soft:light-dark(#f3f0ee,#211916);--hot:#ff4a1c;--hotink:light-dark(#c42e05,#ff8a69);--wait:light-dark(#ffc2b1,#7a3420)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Noto Sans KR',system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+.w{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+button,input,select,textarea{font:inherit;color:inherit}
+button,.btn{min-height:44px;padding:8px 16px;border:1.5px solid var(--ink);background:transparent;border-radius:4px;font-weight:700;cursor:pointer}
+button.p{background:var(--ink);color:var(--bg)}button:disabled{opacity:.45;cursor:default}
+input,select,textarea{width:100%;min-height:44px;padding:8px 10px;border:1.5px solid var(--line);border-radius:4px;background:var(--bg)}
+input[type=checkbox]{width:24px;min-height:24px;height:24px;accent-color:var(--hot);flex:none;margin:0}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+a{color:var(--hotink)}h1,h2,h3,p{margin:0}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--hot);color:#160500}
+header .w{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px 24px;padding-block:18px;align-items:end}
+header h1{font-size:19px;font-weight:900}
+#nx{font-size:clamp(26px,3.8vw,38px);font-weight:900;line-height:1.12;letter-spacing:-.02em;margin-top:4px}
+#nxs{margin-top:4px;font-weight:500}
+.act{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+header button{border-color:#160500;color:#160500}header button.p{background:#160500;color:#fff}
+#msg{background:var(--ink);color:var(--bg)}#msg .w{padding-block:10px;display:flex;gap:16px;align-items:center;justify-content:space-between}
+#msg button{border-color:var(--bg)}
+@media(max-width:640px){header .w{grid-template-columns:minmax(0,1fr);padding-block:14px}.act{justify-content:start}.act button{padding:6px 10px;font-size:14px}}
+</style>
+<header><div class="w"><h1 id="ttl">카테크 노트</h1><div id="hero"><p id="nx">불러오는 중</p><p id="nxs"></p></div></div></header>
+<div id="msg" role="status" hidden><div class="w"><span></span><button hidden>되돌리기</button></div></div>
+
+<style>
+
+nav{border-bottom:2px solid var(--ink)}nav .w{display:flex;gap:4px;overflow-x:auto}nav button{flex:none;border:0;border-radius:0;padding:8px 14px;font-size:17px;color:var(--sub)}nav [aria-selected=true]{color:var(--ink);box-shadow:inset 0 -5px var(--hot)}
+main section{padding-block:18px 40px}main h2{font-size:20px;font-weight:900}main h2+.hint{margin:2px 0 10px}
+.home{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:0 36px;align-items:start}
+.o{display:grid;grid-template-columns:6.6em minmax(0,1fr) minmax(0,1.15fr);gap:12px;align-items:center;width:100%;min-height:44px;padding:4px 0;border:0;border-top:1px solid var(--line);border-radius:0;text-align:left;font-weight:500;font-variant-numeric:tabular-nums}
+.o>b{font-weight:900}.o .st{margin:0;justify-self:start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.o:hover{background:var(--soft)}
+.mb{display:grid;grid-template-columns:minmax(0,1fr) 3em;gap:8px;align-items:center;font-weight:900}.mb span{height:16px;border:1.5px solid var(--ink);background:var(--soft)}.mb i{display:block;height:100%;background:var(--hot)}
+.side h2:not(:first-child){margin-top:20px}.pk{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line)}.pk b:last-child{font-size:20px;font-weight:900;white-space:nowrap}
+@media(max-width:760px){.home{grid-template-columns:minmax(0,1fr)}.side{margin-top:20px}nav .w{gap:0;padding-inline:4px}nav button{padding:8px 10px;font-size:16px}.o{grid-template-columns:5.9em minmax(0,1fr) minmax(0,1fr);gap:8px;font-size:15px}.o .st{font-size:13px;padding:1px 6px}}
+.pick{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) auto;gap:6px 24px;border-top:2px solid var(--ink);padding:16px 0;align-items:start}.pick .big{font-size:40px;font-weight:900;line-height:1.05}.pick dl{display:flex;flex-wrap:wrap;gap:6px 24px;margin:8px 0}.pick dt{font-size:13px;color:var(--sub)}.pick dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}.pick p{font-size:14px;color:var(--sub);max-width:70ch}
+.sp{border-top:2px solid var(--ink);padding:14px 0 20px}.sub{margin-top:28px}
+@media(max-width:640px){.pick{grid-template-columns:minmax(0,1fr)}.pick .big{font-size:34px}}
+
+#ev{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:0}
+#ev li{display:flex;gap:12px;padding:7px 0;border-top:1px solid var(--line)}#ev b{flex:none;width:92px;font-variant-numeric:tabular-nums}
+#ev li.due b{color:var(--hotink)}
+.lh{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:12px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{min-height:44px;padding:6px 12px;border-color:var(--line)}.seg [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.r{border-top:2px solid var(--ink);padding:16px 0 20px}
+.g{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1.7fr) repeat(3,minmax(0,1fr)) minmax(0,1.1fr);gap:8px 18px}
+.g small,.k{display:block;font-size:13px;color:var(--sub)}.g strong{font-weight:700;font-variant-numeric:tabular-nums}
+.nm{font-size:21px;font-weight:900;line-height:1.2}.st{display:inline-block;margin-top:6px;padding:1px 8px;border-radius:3px;font-size:14px;font-weight:700;background:var(--soft)}
+.st.go{background:var(--hot);color:#160500}.st.do{background:var(--ink);color:var(--bg)}
+.ck{display:flex;gap:8px;align-items:center;min-height:44px;font-weight:700}.old{color:var(--hotink)}
+.bar{display:flex;height:22px;margin-top:14px;background:var(--soft);overflow:hidden}.bar i{display:block;height:100%;font:700 13px/22px 'Noto Sans KR',sans-serif;padding-left:6px;white-space:nowrap;overflow:hidden}
+.bar .c{background:repeating-linear-gradient(135deg,var(--line) 0 3px,var(--soft) 3px 8px)}.bar .w8{background:var(--wait)}.bar .k8{background:var(--ink);color:var(--bg)}.bar .g8{background:var(--hot);color:#160500}
+.ax{display:flex;justify-content:space-between;font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums}
+.f{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}.f p{flex:1 1 300px;font-size:14px;color:var(--sub)}
+
+.pg{margin-top:16px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 18px;align-items:center}
+.pc{font-size:clamp(34px,5vw,46px);font-weight:900;line-height:1;font-variant-numeric:tabular-nums;grid-row:span 2}
+.pb{height:26px;background:var(--soft);border:1.5px solid var(--ink);overflow:hidden}.pb i{display:block;height:100%;background:var(--hot)}
+.pt{display:flex;flex-wrap:wrap;gap:2px 16px;justify-content:space-between;font-variant-numeric:tabular-nums}
+.pg button{grid-column:1/-1;justify-self:start;margin-top:6px}.tl{margin-top:10px}.tl summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}
+.tx{display:grid;grid-template-columns:24px 5.2em minmax(0,1fr) auto 44px;gap:10px;align-items:center;min-height:44px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}.tx.pv{grid-template-columns:24px 5.2em minmax(0,1fr) auto}
+.tx.off{color:var(--sub)}.tx small{display:block;color:var(--sub);font-size:13px}.tx button{padding:0;min-width:44px;border:0;font-size:14px;font-weight:500}
+@media(max-width:900px){.g{grid-template-columns:repeat(3,minmax(0,1fr))}.g>:nth-child(1){grid-column:span 1}.g>:nth-child(2){grid-column:span 2}.g>:nth-child(6){grid-column:1/-1}}
+footer{background:var(--soft)}footer .w{padding-block:28px;display:grid;gap:10px;font-size:15px;max-width:1240px}footer p{max-width:75ch}
+</style>
+<nav><div role="tablist" aria-label="화면"><button role="tab" id="t-home" data-v="home" aria-controls="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg>한눈에</button><button role="tab" id="t-spend" data-v="spend" aria-controls="spend"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10h4v10zM10 20V4h4v16zM16 20v-7h4v7z"/></svg>실적</button><button role="tab" id="t-picks" data-v="picks" aria-controls="picks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.7 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3 1.2-6.2L3 9.500l6.300-.8z"/></svg>추천</button><button role="tab" id="t-cards" data-v="cards" aria-controls="cards"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 10h18"/></svg>카드사</button><button role="tab" id="t-more" data-v="more" aria-controls="more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>더보기</button></div></nav>
+<main class="w">
+<section id="home" role="tabpanel" aria-labelledby="t-home"><div id="inst" hidden></div><div id="start"></div><h2>카드사 10곳</h2><div id="ov"></div><h2 class="sub">다가오는 날</h2><ul id="ev"></ul></section>
+<section id="spend" role="tabpanel" aria-labelledby="t-spend" hidden><div id="sv"></div></section>
+<section id="picks" role="tabpanel" aria-labelledby="t-picks" hidden><div id="pv2"></div></section>
+<section id="cards" role="tabpanel" aria-labelledby="t-cards" hidden><div class="seg" id="seg"></div><div id="rows"></div></section>
+<section id="more" role="tabpanel" aria-labelledby="t-more" hidden><div class="mn"><button data-q><b>보유·해지일 한 번에 넣기</b><small>카드사 10곳을 한 화면에서 입력</small></button><button id="bImp"><b>크레딧포유 내역 붙여넣기</b><small>보유 카드와 개설일을 자동으로 읽기</small></button><button id="bIcs"><b>알림을 캘린더로 보내기</b><small>해지일, 입금일, 재신청일 오전 9시 알림</small></button><button id="bBk"><b>내 기록 백업·옮기기</b><small>다른 휴대폰으로 옮기거나 보관</small></button><button id="bDemo"><b>예시로 둘러보기</b><small>내 데이터는 바뀌지 않습니다</small></button></div>
+<div class="nt"><p><b>날짜 계산</b> 이벤트는 매월 1일에 시작해 직전 달까지의 이력을 봅니다. 그래서 6월 15일에 쓴 카드는 12월이 아니라 1월 1일부터 6개월 조건을 채웁니다. 해지 가능일은 캐시백을 받은 달부터 13개월 뒤 1일로 넉넉하게 잡습니다.</p>
+<p><b>신청 전 확인</b> 같은 카드사라도 이벤트와 채널마다 조건이 다릅니다. 이 표는 후보를 고르는 용도이고, 최종 대상 여부는 카드사 이벤트 페이지의 대상 조회로 확인하세요. 짧은 기간에 여러 장을 발급하면 심사나 신용평가에 영향을 줄 수 있습니다.</p>
+<p><b>누가 보나요</b> <span id="who">보유 카드, 해지일, 이용 실적은 본인만 볼 수 있습니다. 링크를 받은 친구에게는 카드사 이벤트 정보만 보이고, 친구의 기록은 친구 휴대폰에 따로 저장됩니다.</span></p>
+<p><b>저장되는 것</b> 카드사, 날짜, 카드 이름, 금액, 넣은 이용내역의 날짜·사용처·금액만 저장합니다. 붙여넣은 원문은 저장하지 않습니다. 카드번호나 비밀번호는 넣지 마세요.</p></div></section></main>
+
+
+<style>
+dialog{width:min(760px,calc(100vw - 24px));max-height:92vh;overflow:auto;border:0;padding:22px;background:var(--bg);color:var(--ink);border-radius:6px}dialog::backdrop{background:#000a}
+dialog h2{font-size:24px;font-weight:900}dialog h3{font-size:17px;margin:20px 0 8px}
+.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:12px}.fg label{font-size:14px;font-weight:500}
+.crow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr) auto;gap:8px;margin-bottom:8px;align-items:end}.crow label{font-size:13px}
+.df{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:20px}.hint{font-size:14px;color:var(--sub);margin:6px 0}
+@media(max-width:560px){.crow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+</style>
+<dialog id="dImp" aria-labelledby="hi"><h2 id="hi">크레딧포유 내역 넣기</h2>
+<p class="hint">1. <a href="https://www.credit4u.or.kr" target="_blank" rel="noopener">크레딧포유</a>에서 본인인증<br>2. 신용정보 등록현황의 개설·발급정보 열기<br>3. 화면 전체를 복사해 아래에 붙여넣기 (현재 보유 카드만 나오고 해지일은 없습니다)</p>
+<textarea id="tx" rows="7" aria-label="복사한 개설 발급 내역" placeholder="0081&#10;신한카드[본점]&#10;발생일 : 2024.03.02"></textarea>
+<div class="df"><button id="bParse">읽어 보기</button></div><p class="hint" id="pm"></p><div id="pv"></div>
+<div class="df"><button data-x>닫기</button><button class="p" id="bApply" disabled>이 내역으로 갱신</button></div></dialog>
+<dialog id="dTx" aria-labelledby="ht"><h2 id="ht"></h2>
+<p class="hint">카드 승인 문자나 카드사 앱의 이용내역을 복사해 붙여넣거나, 카드사에서 받은 엑셀 파일을 고르세요. 여러 건을 한 번에 넣어도 되고, 이미 넣은 내역은 건너뜁니다.</p>
+<textarea id="t2" rows="6" aria-label="이용내역" placeholder="하나카드(1234) 승인 12,300원 일시불 12/20 14:32 이마트"></textarea>
+<div class="df" style="justify-content:space-between"><label class="btn" for="fx">엑셀·CSV 고르기</label><button id="bRd">읽어 보기</button></div><input type="file" id="fx" accept=".xls,.xlsx,.csv" style="position:absolute;opacity:0;width:1px;height:1px;min-height:0">
+<h3>한 건 직접 넣기</h3><div class="crow"><label>사용처<input id="mm"></label><label>날짜<input type="date" id="md"></label><label>금액(원)<input type="number" id="ma" inputmode="numeric"></label><button id="bOne">추가</button></div>
+<p class="hint" id="tm" role="status"></p><div id="tv"></div><div class="df"><button data-x>닫기</button><button class="p" id="bTx" disabled>실적에 반영</button></div></dialog>
+<dialog id="dQ" aria-labelledby="hq"><h2 id="hq">보유·해지일 한 번에 넣기</h2><p class="hint">신용카드만 고르세요. 체크카드는 제외합니다. 날짜가 정확하지 않으면 늦은 쪽으로 넣어야 안전합니다.</p><details class="how"><summary>날짜를 모르면 여기서 확인하세요</summary><p><b>해지일</b> 토스 앱에서 신용점수를 검색하거나, KB스타뱅킹의 자산관리, 금융플러스, 신용관리에서 변동내역을 찾아보세요. 앱에 따라 해지한 카드가 안 나올 수 있습니다. 그때는 카드사 고객센터에 탈회일을 물어보세요.</p><p><b>지금 보유한 카드</b> <a href="https://www.credit4u.or.kr" target="_blank" rel="noopener">크레딧포유</a>에서 본인인증하면 한 번에 나옵니다. 해지한 카드는 나오지 않습니다.</p><p><b>마지막 이용일</b> 각 카드사 앱의 이용내역에서 확인하세요.</p></details><div id="ql"></div><p class="hint" id="qm" role="status"></p><div class="df"><button data-x>닫기</button><button class="p" id="bQ">저장</button></div></dialog>
+<dialog id="dBk" aria-labelledby="hb"><h2 id="hb">내 기록 백업·옮기기</h2><p class="hint">아래 글을 복사해 메모장에 보관하세요. 옮길 때는 새 휴대폰에서 이 칸에 붙여넣고 불러오기를 누릅니다.</p><textarea id="bk" rows="6" aria-label="백업 내용"></textarea><p class="hint" id="bm" role="status"></p><div class="df"><button data-x>닫기</button><button id="bCp">복사</button><button class="p" id="bLd">불러오기</button></div></dialog>
+<dialog id="dEd" aria-labelledby="he"><h2 id="he"></h2><div id="ed"></div></dialog>
+<dialog id="dWarn" aria-labelledby="hw"><h2 id="hw">아직 유지 기간이에요</h2><p class="hint" id="wt"></p><div class="df"><button data-x>취소</button><button class="p" id="bWarn">그래도 해지로 기록</button></div></dialog>
+
+<style>
+html{scroll-padding-top:70px}a.btn{display:grid;place-items:center;text-align:center;text-decoration:none;color:var(--ink);min-height:52px;flex:1}a.btn.p{background:var(--ink);color:var(--bg)}.two{display:grid;gap:8px}.f a.btn{flex:1 1 100%}.apd{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;font-size:18px}.how{background:var(--soft);border-radius:10px;padding:2px 14px;margin:10px 0 14px;font-size:15px}.how summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}.how p{margin-bottom:12px}.how b{display:block}.calc{background:var(--soft);border-radius:10px;padding:12px 14px;font-size:15px;color:var(--ink);margin:0}body{padding-bottom:calc(74px + env(safe-area-inset-bottom,0px));-webkit-tap-highlight-color:transparent}
+.w{max-width:520px;padding-inline:max(16px,env(safe-area-inset-left,0px))}
+button,.btn{border-radius:10px}input,select,textarea{border-radius:10px;font-size:16px}
+header .w{display:block;padding-block:calc(12px + env(safe-area-inset-top,0px)) 14px}header h1{font-size:18px}#nx{font-size:clamp(26px,7.6vw,34px)}
+body:not([data-tab=home]) header{position:sticky;top:0;z-index:3}body:not([data-tab=home]) #hero{display:none}body:not([data-tab=home]) header h1{font-size:21px}
+nav{position:fixed;inset:auto 0 0;z-index:4;background:var(--bg);border:0;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav>div{max-width:520px;margin:auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+nav button{padding:8px 2px 7px;min-height:62px;font-size:13px;display:grid;justify-items:center;gap:3px}nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+nav [aria-selected=true]{color:var(--hotink);box-shadow:none}nav [aria-selected=true] svg{fill:var(--hot);stroke:var(--hot)}
+#msg{position:fixed;inset:auto 12px calc(74px + env(safe-area-inset-bottom,0px));z-index:5;max-width:496px;margin:auto;border-radius:12px}#msg .w{padding:10px 14px}#msg button{flex:none;white-space:nowrap}
+main section{padding-block:16px 28px}
+.o{min-height:54px;grid-template-columns:5.6em minmax(0,1.1fr) minmax(0,1fr);gap:8px;font-size:16px}.o .st{font-size:13px;padding:1px 7px}.o>:last-child{justify-self:stretch;text-align:right}.mb{text-align:right}
+#start:not(:empty){background:var(--soft);border-radius:14px;padding:16px;margin-bottom:22px;display:grid;gap:10px}#inst{background:var(--ink);color:var(--bg);border-radius:14px;padding:16px;margin-bottom:16px;display:grid;gap:10px}#inst b{font-size:18px}#inst p{font-size:15px}#inst button,#inst a{border-color:var(--bg);color:var(--bg)}#start b{font-size:18px;font-weight:900}#start p{font-size:15px;color:var(--sub)}
+.pick{grid-template-columns:minmax(0,1fr)}.pick .big{font-size:36px}.pick dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px}.pick p{font-size:15px}.pick button{min-height:52px}
+#pv2>.pick:first-of-type{border-top:0}.sp:first-of-type{border-top:0}.pg{grid-template-columns:minmax(0,1fr)}.pc{grid-row:auto;font-size:54px}.pg button{justify-self:stretch;min-height:52px;margin-top:10px}
+.seg{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px 12px;padding-inline:16px;scrollbar-width:none}.seg button{flex:none;border-radius:22px;font-size:15px}
+details.r{padding:0;border-top:1px solid var(--line)}details.r[open]{padding-bottom:18px}details.r>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto 14px;gap:4px 10px;align-items:center;min-height:70px;padding:10px 0}details.r>summary::-webkit-details-marker{display:none}
+details.r>summary::after{content:"";width:9px;height:9px;border:solid var(--sub);border-width:0 2px 2px 0;transform:rotate(45deg)}details.r[open]>summary::after{transform:rotate(-135deg)}
+.r .nm{font-size:18px}.r .st{margin-top:2px;font-size:13px}.r summary>span:last-child{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}.r .mb{width:120px}
+.g{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}.g>:nth-child(1){grid-column:1/-1}.g>:nth-child(2),.g>:nth-child(6){grid-column:auto}.g strong{font-size:17px}
+.f p{flex-basis:100%}.f button{flex:1;min-height:50px}
+.tx{grid-template-columns:24px 4.6em minmax(0,1fr) auto 40px;gap:8px;font-size:15px;min-height:52px}.tx.pv{grid-template-columns:24px 4.6em minmax(0,1fr) auto}
+.mn button{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;padding:14px 0;font-weight:500}.mn button:first-child{border-top:0}.mn b{display:block;font-size:18px;font-weight:900}.mn small{font-size:14px;color:var(--sub)}
+.nt{margin-top:20px;background:var(--soft);border-radius:14px;padding:16px;display:grid;gap:14px;font-size:15px}.nt b{display:block}
+dialog{width:100%;max-width:520px;margin:auto auto 0;max-height:92vh;max-height:92dvh;border-radius:18px 18px 0 0;padding:20px 16px 0;overscroll-behavior:contain}dialog h2{font-size:22px}
+dialog .df{margin-top:14px}dialog>.df:last-child,#ed>.df:last-child{position:sticky;bottom:0;background:var(--bg);margin-inline:-16px;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);z-index:1}dialog>.df:last-child button,#ed>.df:last-child button{flex:1;min-height:52px}
+.fg{grid-template-columns:minmax(0,1fr)}.crow{grid-template-columns:repeat(2,minmax(0,1fr))}.crow>:first-child{grid-column:1/-1}
+.qr{border-top:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:6.2em minmax(0,1fr);gap:8px 10px;align-items:center}.qr label{grid-column:2;font-size:14px;font-weight:500}
+@media(min-width:560px){body{background:var(--soft)}main,.nohero{background:var(--bg)}main{min-height:100vh}#start:not(:empty),.nt{background:var(--soft)}header .w{max-width:520px}}
+@media(max-width:350px){.o{grid-template-columns:5em minmax(0,1fr) minmax(0,.9fr);font-size:15px}}
+</style>
+<script>
+// 독립 앱: 기록은 이 기기에만, 이벤트 정보는 deals.json에서 읽는다
+{const save=async({filename,data})=>{const f=new File([data],filename,{type:'text/calendar'});if(/iPhone|iPad/.test(navigator.userAgent)&&navigator.canShare?.({files:[f]})){await navigator.share({files:[f]});return}const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)};
+const coll=n=>({onSnapshot:(ok,no)=>{let last='';const get=()=>fetch('deals.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{if(t==last)return;last=t;ok({docs:Object.entries(JSON.parse(t)).map(([id,d])=>({id,data:()=>d}))})}).catch(()=>last||no());get();document.addEventListener('visibilitychange',()=>document.hidden||get())}});
+window.claude={use:async n=>n=='downloads'?{save}:n=='user'?{isOwner:async()=>false}:n=='db'?{collection:coll}:null};
+navigator.serviceWorker?.register('sw.js').catch(()=>{});navigator.storage?.persist?.().catch(()=>{})}
+</script>
+<script>
+{
+const $=s=>document.querySelector(s),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const IS=[['shinhan','신한카드',/신한/],['samsung','삼성카드',/삼성/],['kb','KB국민카드',/국민|KB/i],['hyundai','현대카드',/현대/],['lotte','롯데카드',/롯데/],['hana','하나카드',/하나|외환/],['woori','우리카드',/우리/],['nh','NH농협카드',/농협|NH/i],['bc','BC바로카드',/비씨|BC/i],['ibk','IBK기업은행',/기업은행|IBK/i]];
+const NM=Object.fromEntries(IS);
+const p2=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate()),today=()=>iso(new Date());
+const ok=s=>/^\d{4}-\d\d-\d\d$/.test(s||'')?s:'';
+// n개월 뒤 달의 1일
+const fm=(s,n)=>{const[y,m]=s.split('-').map(Number);return iso(new Date(y,m-1+n,1))};
+const dd=(a,b)=>{const f=s=>{const[y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)};return Math.round((f(b)-f(a))/864e5)};const rop={};
+const day=(s,n)=>{const[y,m,d]=s.split('-').map(Number);return iso(new Date(y,m-1,d+n))};
+const K=s=>s?s.slice(2).replace(/-/g,'.'):'',won=n=>n?(n/10000).toLocaleString('ko-KR',{maximumFractionDigits:1})+'만원':'';
+let db=null,me={},deals={},demo=false,flt='all',edId=null,parsed=[];
+const M=id=>me[id]||{},D=id=>deals[id]||{};
+const num=(v,d)=>Number.isFinite(+v)&&v!==''&&v!=null?+v:d;
+const rule=id=>({use:num(M(id).useM,num(D(id).useM,6)),leave:num(M(id).leaveM,num(D(id).leaveM,6)),ben:num(D(id).benefitM,0),since:ok(D(id).benefitSince),keep:num(D(id).keepOffset,13)});
+const open=x=>(x.cards||[]).filter(c=>!c.closed);
+const maxd=a=>a.filter(Boolean).sort().pop()||'';
+function elig(id,x=M(id)){const r=rule(id),leave=open(x).length?'':x.lastLeave;
+ const c=[[ok(x.lastUse)&&fm(x.lastUse,r.use+1),'마지막 이용'],[ok(leave)&&fm(leave,r.leave+1),'탈회'],[r.ben&&ok(x.lastBenefit)&&fm(x.lastBenefit,r.ben+1),'지난 혜택']].filter(a=>a[0]).sort((a,b)=>a[0]<b[0]?1:-1);
+ return{date:c[0]?.[0]||'',why:c[0]?.[1]||'',block:!!(r.since&&ok(x.lastBenefit)&&x.lastBenefit>=r.since)}}
+// 신청일 기준 날짜: 이벤트가 신청한 달 단위로 묶이므로 달 차이만큼 옮긴다
+const mn=s=>+s.slice(0,4)*12+ +s.slice(5,7)-1,sh=(s,k)=>{if(!ok(s))return'';const[y,m,d]=s.split('-').map(Number),L=new Date(y,m,0).getDate(),N=new Date(y,m+k,0);return iso(new Date(N.getFullYear(),N.getMonth(),d==L?N.getDate():Math.min(d,N.getDate())))};
+const calc=(id,ap)=>{const d=D(id),k=ok(ap)&&d.month?mn(ap)-mn(d.month+'-01'):0;return{spendBy:sh(d.spendBy,k),payDue:sh(d.payDue,k),est:k!=0}};let apD=today();
+const go2=(id,c='')=>{const d=D(id);return/^https:\/\//.test(d.applyUrl||'')?`<a class="btn ${c}" data-al="${id}" href="${E(d.applyUrl)}" target="_blank" rel="noopener">${d.applyKind=='event'?'이벤트 페이지에서 신청':d.applyKind=='card'?'카드 신청 페이지 열기':'카드사에서 이벤트 찾기'}</a>`:''};
+const closeAt=(id,p)=>ok(p.closeAt)||(ok(p.paidAt)?fm(p.paidAt,rule(id).keep):ok(p.payDue)?fm(p.payDue,rule(id).keep):'');
+function stat(id){const x=M(id),t=today(),p=x.plan,e=elig(id);
+ if(p){const c=closeAt(id,p);
+  if(!p.paidAt)return p.payDue&&p.payDue<=t?['do','입금 확인하기','plan']:!p.spendDone&&tgt(p)&&spent(p)<tgt(p)?(p.spendBy&&p.spendBy<t?['do','실적 마감 지남','plan']:['','실적 채우는 중','plan']):['','캐시백 대기','plan'];
+  return c<=t?['do','해지 가능','plan']:['','유지 중','plan']}
+ if(!x.seen)return['','내역 필요','none'];
+ if(e.block)return['','과거 혜택 이력 확인','cool'];
+ if(open(x).length){if(!x.lastUse)return['','보유, 이용일 입력','hold'];return e.date<=t?['go','보유 중, 무실적 충족','go']:['','보유 중','hold']}
+ if(x.unk&&!x.lastLeave)return['','탈회일 확인 필요','none'];
+ return !e.date||e.date<=t?['go','신규 조건 충족','go']:['','대기 중','cool']}
+function events(){const o=[],t=today();for(const[id,n]of IS){const x=M(id),p=x.plan,e=elig(id);
+ if(p){if(p.spendBy&&!p.spendDone&&!p.paidAt)o.push([day(p.spendBy,-7),id,n+(tgt(p)&&spent(p)>=tgt(p)?' 이용 조건 확인, ':' 이용금액 채우기, ')+K(p.spendBy)+' 마감']);
+  if(p.payDue&&!p.paidAt)o.push([p.payDue,id,n+' 캐시백 입금 확인']);
+  const c=closeAt(id,p);if(c)o.push([c,id,n+' 해지 가능'+(p.paidAt?'':' (예상)')])}
+ else if(x.seen&&!e.block&&e.date&&e.date>t)o.push([e.date,id,n+' 신규 혜택 다시 가능'])}
+ return o.sort((a,b)=>a[0]<b[0]?-1:1)}
+function bar(id){const t=today(),s0=fm(t,0),end=fm(t,24),tot=dd(s0,end),r=rule(id),x=M(id),p=x.plan,e=elig(id),S=[];let cur=s0;
+ const add=(to,c,l)=>{to=to>end?end:to;if(to>cur){S.push(`<i class="${c}" style="width:${dd(cur,to)/tot*100}%" title="${l} ~${K(to)}">${l}</i>`);cur=to}};
+ if(!x.seen&&!p)return'';
+ if(p){const pay=p.paidAt||p.payDue,c=closeAt(id,p);if(pay)add(pay,'w8','대기');if(c){add(c,'k8','유지');if(!r.since){const base=c<t?t:c;add(base,'k8','해지');add(maxd([fm(base,Math.max(r.use,r.leave)+1),r.ben&&pay&&fm(pay,r.ben+1)]),'c','재가입 대기');add(end,'g8','신규 가능')}}}
+ else if(e.block)add(end,'c','');
+ else if(open(x).length&&!x.lastUse)add(end,'c','보유 중');
+ else if(!open(x).length&&x.unk&&!x.lastLeave)add(end,'c','');
+ else{if(e.date)add(e.date,'c','대기');add(end,'g8','신규 가능')}
+ return`<div class="bar" aria-hidden="true">${S.join('')}</div><div class="ax"><span>${K(s0).slice(0,5)}</span><span>${K(fm(t,12)).slice(0,5)}</span><span>${K(end).slice(0,5)}</span></div>`}
+// 이용 실적
+const tgt=p=>+p.target||(m=>m?m[1]*1e4:0)(String(p.spend||'').match(/(\d+(?:\.\d+)?)\s*만\s*원/)),inR=(p,t)=>(!p.issuedAt||t.d>=p.issuedAt)&&(!p.spendBy||t.d<=p.spendBy);
+const spent=p=>Math.max(0,(p.tx||[]).reduce((a,t)=>a+(t.x||!inR(p,t)?0:t.a),0)),W=n=>Math.round(n).toLocaleString('ko-KR')+'원';
+const pct=p=>tgt(p)?Math.min(100,Math.floor(spent(p)/tgt(p)*100)):0;let opn={};
+function prog(id){const p=M(id).plan;if(!p||p.paidAt)return'';const g=tgt(p),v=spent(p),q=pct(p),left=g-v,dl=p.spendBy?dd(today(),p.spendBy):null;
+ if(!g)return`<div class="pg"><p style="grid-column:1/-1">수정에서 채울 금액을 넣으면 달성률이 표시됩니다.</p></div>`;
+ const L=(p.tx||[]).map((t,i)=>[t,i]).sort((a,b)=>a[0].d<b[0].d?1:-1);
+ return`<div class="pg"><span class="pc">${q}%</span><div class="pb" role="progressbar" aria-label="${NM[id]} 이용 실적" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${q}"><i style="width:${q}%"></i></div>
+ <div class="pt"><span><b>${W(v)}</b> / ${W(g)}</span><b>${left>0?W(left)+' 남음':p.spendDone?'조건 달성':'금액 달성'}</b>${dl==null?'':`<span>${dl<0?'마감 지남':dl==0?'오늘 마감':'마감 '+dl+'일 전'}</span>`}</div>
+ <button data-tx="${id}">이용내역 넣기</button></div>
+ ${left<=0&&!p.spendDone?`<div class="f"><p>금액은 채웠습니다. 남은 조건도 확인하세요: ${E(p.spend||'이벤트 화면의 이용 조건')}</p><button data-done="${id}">조건 모두 확인</button></div>`:''}
+ ${L.length?`<details class="tl" data-tl="${id}" ${opn[id]?'open':''}><summary>이용내역 ${L.length}건</summary>${L.map(([t,i])=>`<div class="tx ${t.x||!inR(p,t)?'off':''}"><input type="checkbox" id="tx-${id}-${i}" data-ti="${id}:${i}" ${t.x?'':'checked'} aria-label="${E(t.m||'이용내역')} 실적 포함"><span>${K(t.d)}</span><span>${E(t.m||'가맹점 없음')}${t.x?'<small>실적 제외</small>':!inR(p,t)?'<small>이용 기간 밖</small>':''}</span><b>${W(t.a)}</b><button data-td="${id}:${i}">삭제</button></div>`).join('')}</details>`:''}`}
+const lk=(u,l)=>/^https:\/\//.test(u||'')?` <a href="${E(u)}" target="_blank" rel="noopener">${l}</a>`:'',src=d=>`<span style="white-space:nowrap">${lk(d.url,d.src=='official'?'금액: 카드사 공식':'금액: 비교 사이트')}</span>${d.condUrl?` <span style="white-space:nowrap">${lk(d.condUrl,d.src=='official'?'조건: 카드사 공식':'조건 참고: 카드사 지난 공지')}</span>`:''}`;
+const FL=[['all','전체'],['go','신청 가능'],['plan','진행 중'],['cool','대기'],['hold','보유']];
+function draw(){const t=today(),ev=events(),nx=ev[0],go=IS.filter(([i])=>stat(i)[2]=='go').sort((a,b)=>(D(b[0]).amount||0)-(D(a[0]).amount||0)),any=IS.some(([i])=>M(i).seen||M(i).plan);
+ $('#seg').innerHTML=FL.map(([k,l])=>`<button data-f="${k}" aria-pressed="${flt==k}">${l} ${k=='all'?IS.length:IS.filter(([i])=>stat(i)[2]==k).length}</button>`).join('');
+ const need=IS.map(i=>i[0]).filter(i=>{const p=M(i).plan;return p&&!p.paidAt&&!p.spendDone&&p.spendBy>=t&&tgt(p)>spent(p)}).sort((a,b)=>M(a).plan.spendBy<M(b).plan.spendBy?-1:1)[0];
+ const top=go.find(([i])=>D(i).amount);
+ if(!any){$('#nx').textContent='내 카드부터 알려 주세요';$('#nxs').textContent='카드사마다 언제 신규 혜택을 받을 수 있는지 계산해 드립니다.'}
+ else if(nx&&nx[0]<=t){$('#nx').textContent=nx[2];$('#nxs').textContent='지금 할 일입니다.'}
+ else if(need){const p=M(need).plan;$('#nx').textContent=`${NM[need]} ${W(tgt(p)-spent(p))} 남음`;$('#nxs').textContent=`이용 실적 ${pct(p)}% 달성, ${K(p.spendBy)} 마감입니다.`}
+ else if(top){$('#nx').textContent=`이번 달은 ${NM[top[0]]}, ${won(D(top[0]).amount)}`;$('#nxs').textContent=`조건을 채운 카드사 ${go.length}곳 중 기본 캐시백이 가장 큽니다.`+(nx?` 다음 알림은 ${K(nx[0])}입니다.`:'')}
+ else if(nx){$('#nx').textContent=nx[2];$('#nxs').textContent=`${K(nx[0])}, ${dd(t,nx[0])}일 남음`}
+ else{$('#nx').textContent='예정된 일이 없어요';$('#nxs').textContent=''}
+ $('#ev').innerHTML=ev.length?ev.slice(0,6).map(e=>`<li class="${e[0]<=t?'due':''}"><b>${e[0]<=t?'지금':K(e[0])}</b><span>${E(e[2])}</span></li>`).join('')+(ev.length>6?`<li><span>이후 일정 ${ev.length-6}건은 카드사 관리에 있습니다.</span></li>`:''):'<li>내역을 넣거나 신청한 카드를 등록하면 날짜가 여기에 모입니다.</li>';
+ $('#bIcs').disabled=!ev.length;
+ const zs={},amtOf=([i])=>D(i).amount||0,run=IS.filter(([i])=>{const p=M(i).plan;return p&&!p.paidAt}),rk={plan:0,go:1,cool:2,hold:3,none:4};
+ $('#ov').innerHTML=IS.slice().sort((a,b)=>rk[stat(a[0])[2]]-rk[stat(b[0])[2]]||amtOf(b)-amtOf(a)).map(([i,n])=>{const x=M(i),p=x.plan,q=stat(i),e=elig(i),nxt=ev.find(v=>v[1]==i);let z;
+  if(p&&!p.paidAt&&tgt(p)&&!p.spendDone)z=`<span class="mb"><span><i style="width:${pct(p)}%"></i></span>${pct(p)}%</span>`;
+  else if(p)z=nxt?(nxt[2].includes('해지')?'해지 ':'입금 ')+K(nxt[0]):'날짜 미정';
+  else if(q[2]=='go')z=D(i).amount?'<b>'+won(D(i).amount)+'</b>':'이벤트 확인';
+  else if(q[2]=='cool'&&!e.block)z=K(e.date)+'부터';else if(q[2]=='hold'&&e.date)z=K(e.date)+'부터';else z=D(i).amount?won(D(i).amount)+' 이벤트':'';
+  zs[i]=z;return`<button class="o" data-go="${i}"><b>${n.replace('기업은행','').replace('바로카드','카드')}</b><span class="st ${q[0]}">${q[1]}</span><span>${z}</span></button>`}).join('');
+ const can=go.filter(g=>D(g[0]).amount),ask=IS.filter(([i])=>D(i).amount&&!M(i).plan&&(stat(i)[2]=='none'||stat(i)[2]=='hold'&&!elig(i).date||elig(i).block)).sort((a,b)=>amtOf(b)-amtOf(a)),wait=IS.filter(([i])=>!M(i).plan&&!elig(i).block&&elig(i).date>t).sort((a,b)=>elig(a[0]).date<elig(b[0]).date?-1:1);
+ const nd=IS.filter(([i])=>!M(i).plan&&stat(i)[2]=='none').length;
+ $('#start').innerHTML=!any?'<b>카드사별로 보유했는지, 언제 해지했는지만 고르세요</b><p>나머지 날짜는 자동으로 계산합니다. 1분이면 끝납니다.</p><button class="p" data-q>내 카드 넣기</button><button data-demo>예시 먼저 보기</button>':nd?`<b>이력을 모르는 카드사 ${nd}곳</b><p>해지일을 넣으면 신청 가능한 곳을 더 찾을 수 있습니다.</p><button data-q>해지일 넣기</button>`:'';
+ $('#sv').innerHTML=run.length?`<p class="hint">진행 중 ${run.length}곳, 받을 캐시백 ${W(run.reduce((a,[i])=>a+(M(i).plan.amount||0),0))}</p>`+run.sort((a,b)=>(M(a[0]).plan.spendBy||'9')<(M(b[0]).plan.spendBy||'9')?-1:1).map(([i,n])=>{const p=M(i).plan;return`<article class="sp"><h3 class="nm">${n}</h3><small class="k">${E(p.card)}${p.amount?', 캐시백 '+won(p.amount):''}${p.payDue?', '+K(p.payDue)+' 입금 예정':''}</small>${prog(i)}</article>`}).join(''):`<p class="hint">진행 중인 캐시백 카드가 없습니다. 신청한 카드를 등록하면 여기에 달성률 막대가 나옵니다.</p><button data-v="picks">캐시백 추천 보기</button>`;
+ const canP=IS.filter(g=>D(g[0]).amount&&(can.includes(g)||wait.includes(g)&&elig(g[0]).date<=apD)).sort((a,b)=>amtOf(b)-amtOf(a));if(document.activeElement?.id!='apd'||!$('#pv2').innerHTML)$('#pv2').innerHTML=`<label class="apd"><b>신청일</b><input type="date" id="apd"></label><p class="hint">신청일을 바꾸면 이용 마감, 캐시백 받는 날, 해지 가능일을 다시 계산합니다.</p><div id="pvl"></div>`;$('#apd').value=apD;
+ $('#pvl').innerHTML=`<h2>${apD>t?K(apD)+'에':'지금'} 신청할 수 있는 곳</h2><p class="hint">기본 캐시백이 큰 순서입니다. 신청 전에 카드사 대상 조회로 확인하세요.</p>`+(canP.length?canP.map(([i,n])=>{const d=D(i),c=calc(i,apD),q=c.est?' 예상':'';return`<article class="pick"><div><h3 class="nm">${n}</h3><div class="big">${won(d.amount)}</div></div><div><b>${E(d.card)}</b><dl><div><dt>이용 조건</dt><dd>${E(d.spend||'확인 필요')}</dd></div><div><dt>이용 마감</dt><dd>${c.spendBy?K(c.spendBy)+q:'미정'}</dd></div><div><dt>캐시백 받는 날</dt><dd>${c.payDue?K(c.payDue)+q:'미정'}</dd></div><div><dt>해지 가능</dt><dd>${c.payDue?K(fm(c.payDue,rule(i).keep))+q:'미정'}</dd></div></dl>${d.best?`<p><b>다른 채널: ${E(d.best)}</b></p>`:''}<p>${E(d.ruleNote)} ${K(d.checkedAt)} 확인${d.month&&d.month!=t.slice(0,7)?' <span class="old">지난달 정보</span>':''}${src(d)}</p></div><div class="two">${go2(i,'p')}<button data-ap="${i}">신청했어요</button></div></article>`}).join(''):'<p>아직 없습니다. 아래 카드사의 이력을 확인해 주세요.</p>')
+ +(ask.length?`<h2 class="sub">이력을 확인하면 추천할 수 있는 곳</h2>${ask.map(([i,n])=>`<div class="pk"><span><b>${n}</b> <span class="k">${elig(i).block?'과거 혜택을 받은 적이 있어 제외될 수 있습니다':stat(i)[2]=='hold'?'마지막 이용일이 필요합니다':M(i).seen?'탈회일이 필요합니다':'카드 내역이 필요합니다'}</span></span><span style="display:flex;gap:12px;align-items:center"><b>${won(D(i).amount)}</b><button data-ed="${i}">입력</button></span></div>`).join('')}`:'')
+ +(wait.length?`<h2 class="sub">기다리면 되는 곳</h2>${wait.map(([i,n])=>`<div class="pk"><span><b>${n}</b> <span class="k">${elig(i).why} 기준</span></span><b>${K(elig(i).date)}</b></div>`).join('')}`:'');
+ const ord={plan:0,go:1,cool:2,hold:3,none:4},L=IS.filter(([i])=>flt=='all'||stat(i)[2]==flt).sort((a,b)=>ord[stat(a[0])[2]]-ord[stat(b[0])[2]]||(D(b[0]).amount||0)-(D(a[0]).amount||0));
+ $('#rows').innerHTML=L.map(([id,n])=>{const x=M(id),d=D(id),p=x.plan,s=stat(id),e=elig(id),o=open(x),c=p?closeAt(id,p):'',dc=calc(id,t),r=rule(id),old=d.checkedAt&&dd(d.checkedAt,t)>10||d.month&&d.month!=t.slice(0,7);
+  const last=x.closedOn;
+  return`<details class="r" id="r-${id}" data-r="${id}" ${rop[id]?'open':''}><summary><span><span class="nm">${n}</span><br><span class="st ${s[0]}">${s[1]}</span></span><span>${zs[id]}</span></summary><div class="g">
+  <div><small>${p?'진행 중인 카드':'이번 달 추천'}</small><strong>${p?E(p.card||'카드')+' '+won(p.amount):d.amount?E(d.card)+' '+won(d.amount):E(d.card||'확인된 이벤트 없음')}</strong><small>${p?(p.spend?E(p.spend)+(p.spendBy?', '+K(p.spendBy)+'까지':'')+(!p.paidAt&&tgt(p)?', '+pct(p)+'% 달성':''):''):E(d.spend||'')}</small>${!p&&d.best?`<small>다른 채널: ${E(d.best)}</small>`:''}</div>
+  <div><small>신규 가능일</small><strong>${p?(c&&!r.since?K(fm(c<t?t:c,Math.max(r.use,r.leave)+1))+' 예상':'확인 필요'):!x.seen?'내역 필요':e.block?'제외 가능성':e.date>t?K(e.date):o.length&&!x.lastUse?'이용일 필요':!o.length&&x.unk&&!x.lastLeave?'탈회일 필요':'지금'}</strong><small>${p?'':e.date>t?e.why+' 기준':''}</small></div>
+  <div><small>캐시백 받는 날</small><strong>${p?(p.paidAt?K(p.paidAt)+' 받음':K(p.payDue)||'미정'):K(dc.payDue)||'미정'}</strong><small>${p?(p.issuedAt?K(p.issuedAt)+' 신청 기준':''):dc.payDue?'오늘 신청하면'+(dc.est?' (예상)':''):''}</small></div>
+  <div><small>해지 가능일</small><strong>${p?(K(c)||'미정')+(p.paidAt?'':c?' 예상':''):dc.payDue?K(fm(dc.payDue,r.keep)):'미정'}</strong></div>
+  <div><small>${o.length?'보유 '+o.length+'장':last?'':'보유 카드 없음'}</small>${p||o.length||last?`<label class="ck"><input type="checkbox" id="ck-${id}" data-ck="${id}" ${last?'checked':''}>해지 완료</label>`:''}${last?`<input type="date" id="cd-${id}" data-cd="${id}" value="${last}" max="${t}" aria-label="${n} 해지일">`:''}</div></div>
+  ${bar(id)}<div class="f"><p>${E(d.ruleNote||'조건 정보가 아직 없습니다.')} ${d.checkedAt?`<span class="${old?'old':''}">${K(d.checkedAt)} 확인${old?', 새 정보 필요':''}</span>`:''} ${src(d)}</p>
+  ${p&&!p.paidAt?`<button data-paid="${id}">캐시백 받음</button>`:''}${!p?go2(id,'p')+`<button data-ap="${id}">신청했어요</button>`:''}<button data-ed="${id}">수정</button></div></details>`}).join('')||'<p>해당하는 카드사가 없습니다.</p>'}
+const VS=['home','spend','picks','cards','more'],TT=['카테크 노트','이용 실적','캐시백 추천','카드사 관리','더보기'];function view(v,h){if(!VS.includes(v))v='home';document.body.dataset.tab=v;$('#ttl').textContent=TT[VS.indexOf(v)];for(const k of VS){$('#'+k).hidden=k!=v;$('#t-'+k).setAttribute('aria-selected',k==v);$('#t-'+k).tabIndex=k==v?0:-1}if(h&&location.hash!='#'+v)history.replaceState(null,'','#'+v)}
+addEventListener('hashchange',()=>view(location.hash.slice(1)));
+$('nav').onkeydown=e=>{const d=e.key=='ArrowRight'?1:e.key=='ArrowLeft'?-1:0;if(!d)return;const i=VS.findIndex(k=>!$('#'+k).hidden),n=VS[(i+d+5)%5];view(n,1);$('#t-'+n).focus()};
+let undoFn=null,mt;function say(m,u){$('#msg span').textContent=m;undoFn=u||null;$('#msg button').hidden=!u;$('#msg').hidden=false;clearTimeout(mt);mt=setTimeout(()=>$('#msg').hidden=true,u?12000:6000)}
+$('#msg button').onclick=()=>{undoFn?.();$('#msg').hidden=true};
+const q={};async function put(id,x){me={...me,[id]:x};draw();if(demo)return;if(loc){keep();return}if(!db){dirty=1;return}
+ q[id]=(q[id]||Promise.resolve()).then(()=>db.doc('me/'+id).set(JSON.parse(JSON.stringify(x)))).catch(e=>{if(e?.code=='invalid_argument'&&!own){goLocal(1);return}say('저장하지 못했습니다. 연결을 확인하고 다시 시도해 주세요.')});return q[id]}
+// 소유자가 아니면 이 기기에만 저장한다
+let loc=false,own=false,dirty=0;const LK='cardtech-me';function keep(){try{localStorage.setItem(LK,JSON.stringify(me))}catch{say('이 브라우저에서는 저장할 수 없습니다. 더보기에서 백업을 받아 두세요.')}}
+function goLocal(now){if(loc)return;loc=true;let o={};try{o=JSON.parse(localStorage.getItem(LK))||{}}catch{}if(now)o={...o,...me};if(demo)real=o;else me=o;if(now)keep();$('#who').textContent='내 기록은 이 휴대폰에만 저장됩니다. 서버로 보내지 않아 링크를 준 사람도, 다른 사람도 볼 수 없습니다. 앱을 지우거나 오래 열지 않으면 사라질 수 있으니 백업을 받아 두세요.';draw();back()}
+const cp=o=>JSON.parse(JSON.stringify(o));
+function close(id){const old=cp(M(id)),x=cp(old),t=today();x.prev=cp({...old,prev:undefined});x.cards=(x.cards||[]).map(c=>c.closed?c:{...c,closed:t});
+ if(x.plan){x.history=[...(x.history||[]),{...x.plan,tx:null,spent:spent(x.plan),closedAt:t}];if(x.plan.paidAt)x.lastBenefit=maxd([x.lastBenefit,x.plan.paidAt]);x.plan=null}
+ x.lastLeave=t;x.closedOn=t;x.seen=true;put(id,x);const e=elig(id);say(`${NM[id]} 해지일 ${K(t)} 기록. `+(e.block?'과거 혜택 이력으로 다음 이벤트에서 제외될 수 있습니다.':`다음 신규 가능일은 ${K(e.date)}입니다.`),()=>put(id,old))}
+let wid;
+document.addEventListener('change',e=>{const id=e.target.dataset?.ck,c=e.target.dataset?.cd;
+ if(id){if(e.target.checked){const p=M(id).plan,ca=p&&closeAt(id,p);if(p&&(!p.paidAt||ca>today())){wid=id;e.target.checked=false;$('#wt').textContent=p.paidAt?`${K(ca)} 전에 해지하면 받은 캐시백을 돌려줘야 할 수 있습니다.`:'아직 캐시백을 받지 않았습니다. 지금 해지하면 받지 못할 수 있습니다.';$('#dWarn').showModal()}else close(id)}
+  else{const x=M(id);put(id,x.prev?cp(x.prev):{...x,closedOn:''})}}
+ if(c&&ok(e.target.value)){const x=cp(M(c)),b=x.closedOn,v=e.target.value;x.cards=(x.cards||[]).map(k=>k.closed==b?{...k,closed:v}:k);if(x.history?.length)x.history[x.history.length-1].closedAt=v;x.closedOn=x.lastLeave=v;put(c,x)}});
+$('#bWarn').onclick=()=>{$('#dWarn').close();close(wid)};
+// 편집
+const F=(k,l,v,t='date',x='')=>`<label>${l}<input id="e-${k}" type="${t}" value="${E(v)}" ${x}></label>`;
+const crow=(c,i)=>`<div class="crow"><label>카드 이름<input id="cn-${i}" value="${E(c.name)}"></label><label>개설일<input id="co-${i}" type="date" value="${E(c.opened)}"></label><label>해지일<input id="cc-${i}" type="date" value="${E(c.closed)}"></label><button data-rm type="button">삭제</button></div>`;
+let ci=0;
+let au={};
+function edit(id,start){edId=id;const x=M(id),d=D(id),a0=apD>today()?today():apD,p=x.plan||(start?{card:d.card,amount:d.amount,issuedAt:a0,spend:d.spend,...calc(id,a0)}:null),r=rule(id);ci=0;
+ $('#he').textContent=NM[id];$('#ed').innerHTML=`<h3>신청한 캐시백 카드</h3><label class="ck"><input type="checkbox" id="e-has" ${p?'checked':''}>진행 중인 캐시백 카드가 있어요</label>
+ <div class="fg" id="pf" ${p?'':'hidden'}>${F('issuedAt','신청일',p?.issuedAt)}<p class="hint calc" id="e-pv"></p>${F('card','카드 이름',p?.card,'text')}${F('amount','캐시백 금액(원)',p?.amount,'number','min="0" step="1000" inputmode="numeric"')}${F('target','채울 금액(원)',p?tgt(p)||'':'','number','min="0" step="10000" inputmode="numeric"')}${F('spend','이용 조건',p?.spend,'text')}${F('spendBy','이용 마감일',p?.spendBy)}${F('payDue','캐시백 예정일',p?.payDue)}${F('paidAt','마지막 캐시백 받은 날',p?.paidAt)}${F('closeAt','해지 예정일 직접 지정',p?.closeAt)}<label class="ck"><input type="checkbox" id="e-spendDone" ${p?.spendDone?'checked':''}>이용 조건 모두 채움</label></div>
+ <p class="hint">신청일을 바꾸면 이용 마감일과 캐시백 예정일이 자동으로 바뀝니다. 직접 고친 날짜는 그대로 둡니다. 채널마다 금액과 기한이 다르니 신청한 이벤트 화면과 맞는지 확인해 주세요. 해지 예정일을 비우면 받은 날로 계산합니다.</p>
+ <h3>이용 이력</h3><label class="ck"><input type="checkbox" id="e-clear" ${x.unk===false&&!open(x).length&&!x.lastLeave?'checked':''}>카드를 만든 적이 없거나 탈회한 지 1년 넘었어요</label><div class="fg">${F('lastUse','마지막 이용일',x.lastUse)}${F('lastLeave','탈회일',x.lastLeave)}${F('lastBenefit','마지막 이벤트 혜택 받은 날',x.lastBenefit)}</div><p class="hint">탈회일은 토스나 KB스타뱅킹의 신용 변동내역 또는 카드사 고객센터에서, 이용일은 카드사 앱에서 확인해 주세요. 가족카드와 후불교통도 이용으로 보는 곳이 있습니다.</p>
+ <h3>신용카드 목록</h3><div id="cl">${(x.cards||[]).map(c=>crow(c,ci++)).join('')}</div><button type="button" id="bAdd">카드 추가</button>
+ <h3>조건 직접 조정</h3><div class="fg">${F('useM','무실적 개월',r.use,'number','min="0" max="60"')}${F('leaveM','탈회 후 개월',r.leave,'number','min="0" max="60"')}</div>
+ ${x.history?.length?`<h3>지난 기록</h3>${x.history.map(h=>`<p class="hint">${E(h.card)} ${won(h.amount)}, ${K(h.paidAt)||'미수령'} 수령, ${K(h.closedAt)} 해지</p>`).join('')}`:''}
+ <div class="df"><button type="button" data-x>취소</button><button type="button" class="p" id="bSave">저장</button></div>`;au=calc(id,p?.issuedAt||today());pvw();if(!$('#dEd').open)$('#dEd').showModal()}
+function pvw(){const g=k=>$('#e-'+k).value,id=edId,p={paidAt:g('paidAt'),payDue:g('payDue'),closeAt:g('closeAt')},c=closeAt(id,p),r=rule(id);$('#e-pv').innerHTML=p.payDue||p.paidAt?`캐시백 받는 날 <b>${K(p.paidAt||p.payDue)}</b><br>해지 가능 <b>${K(c)}</b>${r.since?'':`<br>재신청 가능 <b>${K(fm(c,Math.max(r.use,r.leave)+1))}</b> 예상`}`:'캐시백 예정일을 넣으면 해지 가능일을 계산합니다.'}
+document.addEventListener('change',e=>{const i=e.target.id;if(i=='apd'){apD=ok(e.target.value)||today();draw();return}if(!e.target.closest('#ed'))return;if(i=='e-issuedAt'||i=='e-has'&&e.target.checked){if(!$('#e-issuedAt').value)$('#e-issuedAt').value=today();const n=calc(edId,$('#e-issuedAt').value);for(const k of['spendBy','payDue']){const f=$('#e-'+k);if(!f.value||f.value==au[k])f.value=n[k]}au=n}pvw()});
+function save(){const id=edId,old=cp(M(id)),x=cp(old),v=k=>$('#e-'+k).value.trim(),d=D(id);
+ x.cards=[...document.querySelectorAll('.crow')].map(r=>{const[a,b,c]=r.querySelectorAll('input');return{name:a.value.trim(),opened:b.value,closed:c.value}}).filter(c=>c.name||c.opened||c.closed);
+ for(const k of['lastUse','lastLeave','lastBenefit'])x[k]=v(k);
+ x.useM=v('useM')!==''&&+v('useM')!==num(d.useM,6)?+v('useM'):null;x.leaveM=v('leaveM')!==''&&+v('leaveM')!==num(d.leaveM,6)?+v('leaveM'):null;
+ if($('#e-has').checked){const was=old.plan;x.plan={tx:old.plan?.tx||[],target:+v('target')||0,card:v('card'),amount:+v('amount')||0,issuedAt:v('issuedAt'),spend:v('spend'),spendBy:v('spendBy'),payDue:v('payDue'),paidAt:v('paidAt'),closeAt:v('closeAt'),spendDone:$('#e-spendDone').checked};if(!was){x.closedOn='';x.prev=null;if(x.plan.card&&!open(x).some(c=>c.name==x.plan.card))x.cards.push({name:x.plan.card,opened:x.plan.issuedAt,closed:''})}}else x.plan=null;
+ x.unk=$('#e-clear').checked?false:!open(x).length&&!x.lastLeave;x.seen=true;$('#dEd').close();put(id,x);say(NM[id]+' 저장했습니다.',()=>put(id,old))}
+// 크레딧포유 텍스트 읽기
+function parse(t){t=t.split('코드별 등록사유')[0];let code='';const o=[];let c=null;for(const ln of t.split(/\n/)){const s=ln.trim();if(!s)continue;if(/^00\d\d$/.test(s)){code=s;c=null;continue}const hit=IS.find(i=>i[2].test(s)),ds=[...s.matchAll(/(20\d\d|19\d\d)\s*[.\-\/년]?\s*(\d{1,2})\s*[.\-\/월]?\s*(\d{1,2})(?!\d)/g)].map(m=>[m[1],p2(m[2]),p2(m[3])]).filter(m=>+m[1]>0&&+m[1]<13&&+m[2]>0&&+m[2]<32).map(m=>m.join('-'));
+  if(hit){c={id:hit[0],ds:[],raw:code&&code!='0081'?'체크':''};o.push(c)}else if(!c)continue;c.ds.push(...ds);c.raw+=' '+s}
+ return o.filter(c=>c.ds.length&&!/체크/.test(c.raw)).map(c=>{const end=/해지|탈회|해제/.test(c.raw),u=[...new Set(c.ds)].sort();return{id:c.id,opened:end&&u.length==1?'':u[0],closed:u.length>1&&end?u[u.length-1]:end&&u.length==1?u[0]:u.length==2?u[1]:'',on:true}})}
+function prev(){$('#pv').innerHTML=parsed.map((c,i)=>`<div class="crow"><label>카드사<select id="ps-${i}">${IS.map(s=>`<option value="${s[0]}" ${s[0]==c.id?'selected':''}>${s[1]}</option>`).join('')}</select></label><label>개설일<input type="date" id="pa-${i}" value="${c.opened}"></label><label>해지일<input type="date" id="pb-${i}" value="${c.closed}"></label><label class="ck"><input type="checkbox" id="pc-${i}" checked>반영</label></div>`).join('');$('#bApply').disabled=!parsed.length}
+$('#bParse').onclick=()=>{parsed=parse($('#tx').value);prev();$('#pm').textContent=parsed.length?`신용카드 ${parsed.length}건을 읽었습니다. 날짜가 맞는지 확인해 주세요. 크레딧포유에는 현재 보유 카드만 나옵니다. 지난번에 있던 카드가 사라졌으면 오늘 해지한 것으로 기록하니, 실제 날짜와 다르면 수정해 주세요.`:'카드사와 날짜를 찾지 못했습니다. 표의 카드사 이름과 날짜가 함께 복사됐는지 확인해 주세요.'};
+$('#bApply').onclick=()=>{const L=parsed.map((c,i)=>({id:$('#ps-'+i).value,opened:$('#pa-'+i).value,closed:$('#pb-'+i).value,on:$('#pc-'+i).checked})).filter(c=>c.on);if(!L.length)return;const old=cp(me);
+ for(const[id]of IS){const x=cp(M(id)),mine=L.filter(c=>c.id==id);const was=x.cards||[],gone=!mine.some(c=>!c.closed)&&!x.plan&&open(x).length;
+  x.cards=[...was.filter(k=>!mine.some(c=>c.opened==k.opened)&&!(k.name==HC&&!k.opened&&!k.closed&&mine.some(c=>!c.closed))).map(k=>gone&&!k.closed?{...k,closed:today()}:k),...mine.map(c=>({name:was.find(k=>k.opened==c.opened)?.name||'',opened:c.opened,closed:c.closed}))];if(gone)x.lastLeave=today();x.unk=!open(x).length&&!x.lastLeave&&x.unk!==false;
+  if(x.plan&&!open(x).length)x.cards.push({name:x.plan.card,opened:x.plan.issuedAt||'',closed:''});
+  const l=maxd(mine.map(c=>c.closed));if(l){x.lastLeave=l;if(x.closedOn&&!open(x).length)x.closedOn=l}x.seen=true;x.importedAt=today();put(id,x)}
+ $('#tx').value='';parsed=[];prev();$('#pm').textContent='';$('#dImp').close();say(`${L.length}건으로 갱신했습니다. 보유 카드는 수정에서 마지막 이용일을 넣어 주세요.`,()=>{for(const[id]of IS)put(id,old[id]||{})})};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const s=b.dataset;
+ if('x'in s)b.closest('dialog').close();if(s.v){view(s.v,1);scrollTo(0,0)}if(s.go){flt='all';rop[s.go]=1;draw();view('cards',1);$('#r-'+s.go).scrollIntoView()}if(s.f){flt=s.f;draw()}if(s.ed)edit(s.ed);if(s.ap)edit(s.ap,1);if('rm'in s)b.parentNode.remove();
+ if(s.paid){const old=cp(M(s.paid)),x=cp(old);x.plan.paidAt=today();x.plan.spendDone=true;put(s.paid,x);say(`오늘 받은 것으로 기록했습니다. 해지 가능일은 ${K(closeAt(s.paid,x.plan))}입니다.`,()=>put(s.paid,old))}
+ if(b.id=='bAdd')$('#cl').insertAdjacentHTML('beforeend',crow({},ci++));if(b.id=='bSave')save()});
+document.addEventListener('change',e=>{if(e.target.id=='e-has')$('#pf').hidden=!e.target.checked});
+$('#bImp').onclick=()=>$('#dImp').showModal();
+// 보유·해지일 한 번에
+const HC='보유 카드',real1=x=>open(x).some(c=>c.opened||c.name&&c.name!=HC),qs=x=>open(x).length?'hold':ok(x.lastLeave)?'left':x.seen&&x.unk===false?'no':'';
+const qd=(i,k)=>k=='left'||k=='hold'?`<label>${k=='left'?'해지일(탈회일)':'마지막 이용일'}<input type="date" id="qd-${i}" max="${today()}" value="${(k=='left'?ok(M(i).lastLeave):ok(M(i).lastUse))||''}"></label>`:'';
+function openQ(){$('#qm').textContent='';$('#ql').innerHTML=IS.map(([i,n])=>{const x=M(i),k=qs(x);if(x.plan)return`<div class="qr"><b>${n}</b><span class="k">캐시백 진행 중</span></div>`;
+ return`<div class="qr"><b>${n}</b><select id="qs-${i}" data-qs="${i}" aria-label="${n} 상태">${[['','모름'],['hold','보유 중'],['left','해지함'],['no','없음 또는 해지 1년 넘음']].filter(([v])=>!real1(x)||v=='hold'||v=='left').map(([v,l])=>`<option value="${v}" ${v==k?'selected':''}>${l}</option>`).join('')}</select><div style="display:contents" id="qb-${i}">${qd(i,k)}</div></div>`}).join('');$('#dQ').showModal()}
+document.addEventListener('change',e=>{const i=e.target.dataset?.qs;if(i)$('#qb-'+i).innerHTML=qd(i,e.target.value)});
+$('#bQ').onclick=()=>{const t=today(),old=cp(me),C=[];for(const[i,n]of IS){const e=$('#qs-'+i);if(!e)continue;const k=e.value,v=$('#qd-'+i)?.value||'',x=cp(M(i)),k0=qs(x);
+  if(v>t){$('#qm').textContent=n+' 날짜가 오늘보다 뒤입니다.';$('#qd-'+i).focus();return}
+  if(k=='left'&&!v){$('#qm').textContent=n+' 해지일을 넣어 주세요. 모르면 상태를 모름으로 바꾸세요.';$('#qd-'+i).focus();return}
+  if(k==k0&&(k=='left'?v==x.lastLeave:k=='hold'?v==(x.lastUse||''):1))continue;
+  x.seen=!!k;x.cards=x.cards||[];
+  if(k=='hold'){if(!open(x).length)x.cards.push({name:HC,opened:'',closed:''});x.lastUse=v;x.unk=false;x.closedOn=''}
+  else{x.cards=k=='left'?x.cards.map(c=>c.closed?c:{...c,closed:v}):x.cards.filter(c=>c.closed);if(k!='left'){x.lastUse=''}x.lastLeave=k=='left'?v:'';x.unk=k!='no'&&k!='left';if(x.closedOn)x.closedOn=x.lastLeave}
+  C.push([i,x])}
+ $('#dQ').close();if(!C.length){say('바뀐 내용이 없습니다.');return}for(const[i,x]of C)put(i,x);say(`카드사 ${C.length}곳을 저장했습니다.`,()=>{for(const[i]of C)put(i,old[i]||{})})};
+document.addEventListener('click',e=>{if(e.target.closest('[data-al]'))say('신청을 마치면 신청했어요를 눌러 주세요. 날짜와 알림이 시작됩니다.')});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if('q'in b.dataset)openQ();if('demo'in b.dataset)$('#bDemo').click()});
+$('#bBk').onclick=()=>{$('#bk').value=JSON.stringify(demo?real:me);$('#bm').textContent='';$('#dBk').showModal()};
+$('#bCp').onclick=async()=>{try{await navigator.clipboard.writeText($('#bk').value);$('#bm').textContent='복사했습니다.'}catch{$('#bk').select();$('#bm').textContent='글을 길게 눌러 복사해 주세요.'}};
+$('#bLd').onclick=()=>{let o;try{o=JSON.parse($('#bk').value)}catch{}const L=o&&typeof o=='object'?IS.filter(([i])=>o[i]&&typeof o[i]=='object'&&(o[i].cards===undefined||Array.isArray(o[i].cards))):[];if(!L.length){$('#bm').textContent='백업 내용을 읽지 못했습니다. 전체를 복사했는지 확인해 주세요.';return}if(demo)$('#bDemo').click();const old=cp(me);$('#dBk').close();for(const[i]of L)put(i,cp(o[i]));say(`카드사 ${L.length}곳의 기록을 불러왔습니다.`,()=>{for(const[i]of L)put(i,old[i]||{})})};
+// 이용내역 읽기
+let tid=null,tq=[];const EX=/상품권|기프트|선불|충전|연회비|국세|지방세|세금|관리비|등록금|수수료|이자|현금서비스|카드론/;
+const ymd=s=>{s=String(s);let m=s.match(/(20\d\d|\d\d)\s*[.\-\/년]\s*(\d{1,2})\s*[.\-\/월]\s*(\d{1,2})/)||s.match(/\b(20\d\d)(\d\d)(\d\d)\b/),y;if(m){y=+m[1]<100?2000+ +m[1]:+m[1]}else{m=s.match(/(?:^|[^\d])((\d{1,2})[\/.월]\s*(\d{1,2}))(?!\d|,)/);if(!m)return null;m=[m[1],0,m[2],m[3]];y=+today().slice(0,4)}
+ if(+m[2]<1||+m[2]>12||+m[3]<1||+m[3]>31)return null;let d=y+'-'+p2(+m[2])+'-'+p2(+m[3]);if(!m[1]&&d>day(today(),1))d=y-1+d.slice(4);return{d,raw:m[0]}};
+const amt=s=>{const m=String(s).replace(/\s/g,'').match(/^[₩]?(-?[\d,]+)(?:\.0+)?원?$/);return m?+m[1].replace(/,/g,''):null};
+const T=(d,a,m,x)=>({d,a,m:String(m||'').replace(/\s+/g,' ').trim().slice(0,40),x:!!x||EX.test(m||'')});
+function rows2(R){let h=null;const o=[];for(const c0 of R){const c=c0.map(v=>String(v??'').trim());
+  const di=c.findIndex(v=>/이용일|승인일|거래일|매출일|사용일|일자|날짜/.test(v)&&!/결제일/.test(v)),AI=c.map((v,i)=>[v,i]).filter(([v])=>/금액/.test(v)&&!/취소|할인|포인트|잔액|수수료|해외|누적/.test(v)),ai=(AI.find(([v])=>/이용|승인|매출|사용/.test(v))||AI[0]||[])[1];
+  if(di>=0&&ai!=null&&!amt(c[ai])){h={d:di,a:ai,m:c.findIndex(v=>/가맹점|이용처|사용처|이용하신|상호/.test(v)&&!/번호/.test(v))};continue}
+  let d,a,m;if(h){d=ymd(c[h.d]);a=amt(c[h.a]);m=h.m>=0?c[h.m]:''}
+  else{const i=c.findIndex(v=>v.length<24&&ymd(v)&&!amt(v));d=i>=0?ymd(c[i]):null;const k=c.map(amt).map((v,j)=>[v,j]).filter(([v,j])=>v&&j!=i&&/,|원/.test(c[j])).pop();a=k?.[0];m=c.filter((v,j)=>j!=i&&j!=k?.[1]&&/[가-힣A-Za-z]/.test(v)&&!/^(승인|정상|취소|일시불|할부|\d+개월|본인.*|.{1,8}카드)$/.test(v)).sort((p,q)=>q.length-p.length)[0]}
+  if(d&&a)o.push(T(d.d,a,m,a>0&&c.some((v,j)=>j!=h?.m&&/취소/.test(v)&&!/취소\s*안|미취소/.test(v))))}return o}
+function readTx(t){const o=[];let skip=0;t=t.replace(/\r/g,'');
+ if(/\t/.test(t))return{o:rows2(t.split('\n').map(l=>l.split('\t'))),skip};
+ if(/승인|취소/.test(t))for(const b0 of t.split(/(?=\[Web발신\])|\n(?=[^\n]*(?:승인|취소))/)){let b=b0.replace(/\[Web발신\]/g,'').replace(/(누적|잔여|한도|잔액)[^\n]*?[\d,]+\s*원?/g,' ');const am=b.match(/(-?\d[\d,]*)\s*원/);if(!am)continue;
+   const head=b.slice(0,am.index),iss=IS.find(i=>i[2].test(head));if(iss&&iss[0]!=tid){skip++;continue}
+   const rest=b.slice(am.index+am[0].length),D=ymd(rest)||ymd(b);if(!D)continue;const at=b.lastIndexOf(D.raw),m=b.slice(at+D.raw.length).replace(/^\s*\d{1,2}:\d\d(:\d\d)?/,'').trim().split('\n')[0].replace(/(일시불|할부|\d+개월|승인|취소|사용)/g,'');
+   const a=Math.abs(+am[1].replace(/,/g,''));o.push(T(D.d,/취소/.test(b)?-a:a,m))}
+ else for(const l of t.split('\n')){const D=ymd(l),A=[...l.matchAll(/-?\d{1,3}(?:,\d{3})+|-?\d+(?=\s*원)/g)].pop();if(!D||!A)continue;o.push(T(D.d,+A[0].replace(/,/g,''),l.replace(D.raw,' ').replace(A[0],' ').replace(/\d{1,2}:\d\d(:\d\d)?|원|일시불|[|]/g,' ')))}
+ return{o,skip}}
+function fresh(o){const k=t=>t.d+'|'+t.a+'|'+t.m,n={};for(const t of M(tid).plan?.tx||[])n[k(t)]=(n[k(t)]||0)+1;return o.filter(t=>!(n[k(t)]-->0))}
+function showTx(R){const p=M(tid).plan;tq=fresh(R.o);const dup=R.o.length-tq.length;$('#tv').innerHTML=tq.map((t,i)=>`<label class="tx pv"><input type="checkbox" id="tq-${i}" ${t.x?'':'checked'}><span>${K(t.d)}</span><span>${E(t.m||'가맹점 없음')}${t.x?'<small>실적 제외 가능성</small>':!inR(p,t)?'<small>이용 기간 밖</small>':''}</span><b>${W(t.a)}</b></label>`).join('');
+ $('#tm').textContent=(tq.length?`새 내역 ${tq.length}건을 읽었습니다. 실적에 넣지 않을 것은 체크를 빼 주세요.`:R.o.length?'모두 이미 넣은 내역입니다.':'날짜와 금액을 찾지 못했습니다.')+(dup&&tq.length?` 이미 넣은 ${dup}건은 뺐습니다.`:'')+(R.skip?` 다른 카드사 ${R.skip}건은 건너뛰었습니다.`:'');$('#bTx').disabled=!tq.length}
+function openTx(id){tid=id;tq=[];$('#ht').textContent=NM[id]+' 이용내역 넣기';$('#tv').innerHTML='';$('#tm').textContent='';$('#bTx').disabled=true;$('#md').value='';$('#dTx').showModal()}
+function addTx(L){const k=tid,old=cp(M(tid)),x=cp(old);x.plan.tx=[...(x.plan.tx||[]),...L];opn[tid]=1;put(tid,x);$('#dTx').close();$('#t2').value='';say(`${L.length}건을 넣었습니다. 현재 ${pct(x.plan)}%입니다.`,()=>put(k,old))}
+$('#bRd').onclick=()=>showTx(readTx($('#t2').value));
+$('#bTx').onclick=()=>addTx(tq.map((t,i)=>({...t,x:!$('#tq-'+i).checked})));
+$('#bOne').onclick=()=>{const a=+$('#ma').value,d=$('#md').value||today();if(!a){$('#tm').textContent='금액을 넣어 주세요.';return}const m=$('#mm').value;$('#ma').value=$('#mm').value='';addTx([{...T(d,a,m),x:false}])};
+$('#fx').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('#tm').textContent='파일을 읽는 중입니다.';try{if(!window.XLSX)await new Promise((y,n)=>{const c=document.createElement('script');c.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';c.onload=y;c.onerror=n;document.head.append(c)});
+ const buf=await f.arrayBuffer();let wb;if(/\.csv$/i.test(f.name)){let s;try{s=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch{s=new TextDecoder('euc-kr').decode(buf)}wb=XLSX.read(s,{type:'string',raw:true})}else wb=XLSX.read(buf,{cellDates:true,dateNF:'yyyy-mm-dd'});
+ showTx({o:wb.SheetNames.flatMap(n=>rows2(XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:false,defval:'',dateNF:'yyyy-mm-dd'}))),skip:0})}catch{$('#tm').textContent='파일을 읽지 못했습니다. 암호가 걸린 파일이면 암호를 풀어 저장하거나 내용을 복사해 붙여넣어 주세요.'}};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const s=b.dataset;if(s.tx)openTx(s.tx);
+ if(s.done){const old=cp(M(s.done)),x=cp(old);x.plan.spendDone=true;put(s.done,x);say('이용 조건을 채운 것으로 기록했습니다.',()=>put(s.done,old))}
+ if(s.td){const[i,n]=s.td.split(':'),old=cp(M(i)),x=cp(old);x.plan.tx.splice(+n,1);put(i,x);say('내역을 삭제했습니다.',()=>put(i,old))}});
+document.addEventListener('change',e=>{const v=e.target.dataset?.ti;if(!v)return;const[i,n]=v.split(':'),x=cp(M(i));x.plan.tx[+n].x=!e.target.checked;put(i,x)});
+document.addEventListener('toggle',e=>{const i=e.target.dataset?.tl;if(i)opn[i]=e.target.open;const k=e.target.dataset?.r;if(k)rop[k]=e.target.open},true);
+// 캘린더 파일
+let dl=null;$('#bIcs').onclick=async()=>{const ev=events().map(e=>[e[0]<today()?today():e[0],e[1],e[2]]),fold=s=>new Blob([s]).size<75?s:s.match(/.{1,24}/gu).join('\r\n '),X=s=>s.replace(/([,;\\])/g,'\\$1'),n=new Date().toISOString().replace(/[-:]|\.\d+/g,'');
+ const t=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//cardtech//KO',...ev.flatMap((e,i)=>['BEGIN:VEVENT','UID:'+e[1]+'-'+i+'-'+e[0]+'@cardtech','DTSTAMP:'+n,'DTSTART;VALUE=DATE:'+e[0].replace(/-/g,''),'SUMMARY:'+X(e[2]),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+X(e[2]),'TRIGGER:PT9H','END:VALARM','END:VEVENT']),'END:VCALENDAR'].map(fold).join('\r\n')+'\r\n';
+ if(!dl){say('이 화면에서는 파일을 저장할 수 없습니다.');return}try{await dl.save({filename:'cardtech.ics',data:t});say('파일을 열어 캘린더에 추가하면 당일 오전 9시에 알림이 옵니다. 날짜가 바뀌면 다시 받아 주세요.')}catch{say('파일을 저장하지 않았습니다.')}};
+let real=null;$('#bDemo').onclick=()=>{demo=!demo;$('#bDemo b').textContent=demo?'예시 끝내기':'예시로 둘러보기';if(demo){real=me;const t=today(),c=(o,cl='')=>({name:'',opened:o,closed:cl}),z={seen:true,cards:[]};
+ me=Object.fromEntries(IS.map(([i])=>[i,cp(z)]));me.kb={seen:true,cards:[c(fm(t,-14))],plan:{card:'예시 카드 A',amount:170000,paidAt:day(fm(t,-12),9),spendDone:true}};me.hana={seen:true,cards:[c(fm(t,-1))],plan:{card:'예시 카드 B',amount:200000,issuedAt:fm(t,-1),spend:'35만원 이용',tx:[{d:day(t,-9),a:128000,m:'이마트'},{d:day(t,-6),a:64500,m:'주유소'},{d:day(t,-4),a:50000,m:'모바일 상품권',x:true},{d:day(t,-2),a:59500,m:'온라인 쇼핑'}],spendBy:day(fm(t,1),14),payDue:day(fm(t,3),-1)}};me.lotte={seen:true,cards:[c(fm(t,-20),fm(t,-3))],lastLeave:fm(t,-3)};me.hyundai={seen:true,cards:[c(fm(t,-30))],lastUse:day(t,-5)};say('예시 데이터입니다. 저장되지 않습니다.')}else me=real||{};draw();view('home',1);scrollTo(0,0)};
+// 새 버전으로 바뀔 때 입력 중이던 내용 보존
+const vals=()=>Object.fromEntries([...document.querySelectorAll('dialog[open] input,dialog[open] select')].filter(e=>e.id).map(e=>[e.id,e.type=='checkbox'?e.checked:e.value]));
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({tx:$('#tx').value,ed:$('#dEd').open?edId:null,t2:$('#t2').value,td:$('#dTx').open?tid:null,imp:$('#dImp').open,qk:$('#dQ').open,v:vals()}));
+let held=null;const rest=s=>{if(!s)return;if(s.tx)$('#tx').value=s.tx;if(s.imp)$('#dImp').showModal();if(s.t2)$('#t2').value=s.t2;if(s.ed||s.td||s.qk)held=s};hot?.ready?hot.ready(rest):rest(hot?.data);
+const back=()=>{if(!held)return;const s=held;held=null;if(s.td){if(M(s.td).plan)openTx(s.td);return}if(s.qk){openQ();for(const p of['qs-','qd-'])for(const k in s.v)if(k.startsWith(p)){const e=document.getElementById(k);if(e){e.value=s.v[k];if(p=='qs-')$('#qb-'+k.slice(3)).innerHTML=qd(k.slice(3),e.value)}}return}edit(s.ed);let g=0;while(Object.keys(s.v).some(k=>k=='cn-'+ci)&&g++<50)$('#cl').insertAdjacentHTML('beforeend',crow({},ci++));for(const k in s.v){const e=document.getElementById(k);if(e)e.type=='checkbox'?e.checked=s.v[k]:e.value=s.v[k]}$('#pf').hidden=!$('#e-has').checked};
+draw();view(location.hash.slice(1));
+(async()=>{const c=window.claude;if(!c?.use)return;c.use('downloads').then(x=>dl=x).catch(()=>{});
+ let u=null;[db,u]=await Promise.all(['db','user'].map(n=>c.use(n).catch(()=>null)));let o=null;try{o=u?await u.isOwner():null}catch{}own=o===true;
+ if(!db||o===false)goLocal(dirty);else if(dirty)say('연결되기 전에 넣은 내용은 저장되지 않았습니다. 다시 넣어 주세요.');if(!db){say('이벤트 정보를 불러오지 못했습니다.');return}
+ const sub=(n,f)=>db.collection(n).onSnapshot(s=>{f(Object.fromEntries(s.docs.map(d=>[d.id,d.data()])));draw();if(n=='me')back()},()=>say('이벤트 정보를 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 열어 주세요.'));
+ sub('deals',o=>deals=o);if(!loc)sub('me',o=>{if(loc)return;if(demo)real=o;else me=o})})();
+}
+</script><script>
+{const box=document.querySelector('#inst'),ua=navigator.userAgent,app=matchMedia('(display-mode: standalone)').matches||navigator.standalone;let ev=null,no=0;try{no=localStorage.getItem('cardtech-noinst')}catch{}
+const ios=/iPhone|iPad/.test(ua),kk=/KAKAOTALK/i.test(ua),other=/; wv\)|Instagram|NAVER\(|Line\//i.test(ua);
+const show=(t,p,b)=>{box.innerHTML='<b></b><p></p>';box.children[0].textContent=t;box.children[1].textContent=p;for(const[l,f]of b){const e=document.createElement('button');e.textContent=l;e.onclick=f;box.append(e)}box.hidden=false};
+const later=['나중에',()=>{box.hidden=true;try{localStorage.setItem('cardtech-noinst',1)}catch{}}];
+if(app);else if(kk)show('카카오톡 밖에서 열어 주세요','여기서 넣은 기록은 앱으로 옮겨지지 않습니다. 브라우저로 연 뒤 홈 화면에 추가하세요.',[['브라우저로 열기',()=>location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href)]]);
+else if(other)show('브라우저로 열어 주세요','메뉴에서 다른 브라우저로 열기를 고른 뒤 홈 화면에 추가하세요.',[]);
+else if(!no&&ios)show('홈 화면에 추가하고 쓰세요','사파리의 공유 버튼을 누르고 홈 화면에 추가를 고르세요. 추가한 아이콘으로 열어서 카드를 넣어야 기록이 이어집니다.',[later]);
+else if(!no&&/Android/.test(ua))show('홈 화면에 추가하고 쓰세요','브라우저 메뉴에서 홈 화면에 추가 또는 앱 설치를 고르세요.',[later]);
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;if(!no&&!kk&&!other)show('앱으로 설치하세요','홈 화면 아이콘으로 바로 열 수 있습니다.',[['설치하기',async()=>{ev.prompt();const c=await ev.userChoice;if(c.outcome=='accepted')box.hidden=true}],later])});
+addEventListener('appinstalled',()=>box.hidden=true)}
+</script></body></html>

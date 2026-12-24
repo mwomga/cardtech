@@ -79,7 +79,7 @@ footer{background:var(--soft)}footer .w{padding-block:28px;display:grid;gap:10px
 <section id="spend" role="tabpanel" aria-labelledby="t-spend" hidden><div id="sv"></div></section>
 <section id="picks" role="tabpanel" aria-labelledby="t-picks" hidden><div id="pv2"></div></section>
 <section id="cards" role="tabpanel" aria-labelledby="t-cards" hidden><div class="seg" id="seg"></div><div id="rows"></div></section>
-<section id="more" role="tabpanel" aria-labelledby="t-more" hidden><div class="mn"><button data-q><b>보유·해지일 한 번에 넣기</b><small>카드사 10곳을 한 화면에서 입력</small></button><button id="bImp"><b>크레딧포유 내역 붙여넣기</b><small>보유 카드와 개설일을 자동으로 읽기</small></button><button id="bIcs"><b>알림을 캘린더로 보내기</b><small>해지일, 입금일, 재신청일 오전 9시 알림</small></button><button id="bBk"><b>내 기록 백업·옮기기</b><small>다른 휴대폰으로 옮기거나 보관</small></button><button id="bDemo"><b>예시로 둘러보기</b><small>내 데이터는 바뀌지 않습니다</small></button></div>
+<section id="more" role="tabpanel" aria-labelledby="t-more" hidden><div class="mn"><button data-q><b>보유·해지일 한 번에 넣기</b><small>카드사 10곳을 한 화면에서 입력</small></button><button id="bImp"><b>크레딧포유 내역 붙여넣기</b><small>보유 카드와 개설일을 자동으로 읽기</small></button><button id="bAsk"><b>AI 비서에게 알림 부탁하기</b><small>피클 같은 앱에 날짜를 문장으로 보내기</small></button><button id="bIcs"><b>알림을 캘린더로 보내기</b><small>해지일, 입금일, 재신청일 오전 9시 알림</small></button><button id="bBk"><b>내 기록 백업·옮기기</b><small>다른 휴대폰으로 옮기거나 보관</small></button><button id="bDemo"><b>예시로 둘러보기</b><small>내 데이터는 바뀌지 않습니다</small></button></div>
 <div class="nt"><p><b>날짜 계산</b> 이벤트는 매월 1일에 시작해 직전 달까지의 이력을 봅니다. 그래서 6월 15일에 쓴 카드는 12월이 아니라 1월 1일부터 6개월 조건을 채웁니다. 해지 가능일은 캐시백을 받은 달부터 13개월 뒤 1일로 넉넉하게 잡습니다.</p>
 <p><b>신청 전 확인</b> 같은 카드사라도 이벤트와 채널마다 조건이 다릅니다. 이 표는 후보를 고르는 용도이고, 최종 대상 여부는 카드사 이벤트 페이지의 대상 조회로 확인하세요. 짧은 기간에 여러 장을 발급하면 심사나 신용평가에 영향을 줄 수 있습니다.</p>
 <p><b>누가 보나요</b> <span id="who">보유 카드, 해지일, 이용 실적은 본인만 볼 수 있습니다. 링크를 받은 친구에게는 카드사 이벤트 정보만 보이고, 친구의 기록은 친구 휴대폰에 따로 저장됩니다.</span></p>
@@ -225,7 +225,7 @@ function draw(){const t=today(),ev=events(),nx=ev[0],go=IS.filter(([i])=>stat(i)
  else if(nx){$('#nx').textContent=nx[2];$('#nxs').textContent=`${K(nx[0])}, ${dd(t,nx[0])}일 남음`}
  else{$('#nx').textContent='예정된 일이 없어요';$('#nxs').textContent=''}
  $('#ev').innerHTML=ev.length?ev.slice(0,6).map(e=>`<li class="${e[0]<=t?'due':''}"><b>${e[0]<=t?'지금':K(e[0])}</b><span>${E(e[2])}</span></li>`).join('')+(ev.length>6?`<li><span>이후 일정 ${ev.length-6}건은 카드사 관리에 있습니다.</span></li>`:''):'<li>내역을 넣거나 신청한 카드를 등록하면 날짜가 여기에 모입니다.</li>';
- $('#bIcs').disabled=!ev.length;
+ $('#bIcs').disabled=!ev.length;$('#bAsk').disabled=!ev.length;
  const zs={},amtOf=([i])=>D(i).amount||0,run=IS.filter(([i])=>{const p=M(i).plan;return p&&!p.paidAt}),rk={plan:0,go:1,cool:2,hold:3,none:4};
  $('#ov').innerHTML=IS.slice().sort((a,b)=>rk[stat(a[0])[2]]-rk[stat(b[0])[2]]||amtOf(b)-amtOf(a)).map(([i,n])=>{const x=M(i),p=x.plan,q=stat(i),e=elig(i),nxt=ev.find(v=>v[1]==i);let z;
   if(p&&!p.paidAt&&tgt(p)&&!p.spendDone)z=`<span class="mb"><span><i style="width:${pct(p)}%"></i></span>${pct(p)}%</span>`;
@@ -401,6 +401,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 document.addEventListener('change',e=>{const v=e.target.dataset?.ti;if(!v)return;const[i,n]=v.split(':'),x=cp(M(i));x.plan.tx[+n].x=!e.target.checked;put(i,x)});
 document.addEventListener('toggle',e=>{const i=e.target.dataset?.tl;if(i)opn[i]=e.target.open;const k=e.target.dataset?.r;if(k)rop[k]=e.target.open},true);
 // 캘린더 파일
+$('#bAsk').onclick=async()=>{const L=events().map(e=>{const d=e[0]<today()?today():e[0],[y,m,n]=d.split('-').map(Number);return`- ${y}년 ${m}월 ${n}일: ${e[2]}`}),x='아래 날짜마다 오전 9시에 나에게 알려줘. 내 캘린더에도 넣어줘. 카드 신청이나 해지는 하지 말고 알림만 해줘.\n'+L.join('\n');
+ if(navigator.share){try{await navigator.share({text:x});return}catch(e){if(e.name=='AbortError')return}}
+ try{await navigator.clipboard.writeText(x);say('복사했습니다. AI 비서 채팅창에 붙여넣으세요.')}catch{say('이 화면에서는 보낼 수 없습니다. 캘린더로 보내기를 써 주세요.')}};
 let dl=null;$('#bIcs').onclick=async()=>{const ev=events().map(e=>[e[0]<today()?today():e[0],e[1],e[2]]),fold=s=>new Blob([s]).size<75?s:s.match(/.{1,24}/gu).join('\r\n '),X=s=>s.replace(/([,;\\])/g,'\\$1'),n=new Date().toISOString().replace(/[-:]|\.\d+/g,'');
  const t=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//cardtech//KO',...ev.flatMap((e,i)=>['BEGIN:VEVENT','UID:'+e[1]+'-'+i+'-'+e[0]+'@cardtech','DTSTAMP:'+n,'DTSTART;VALUE=DATE:'+e[0].replace(/-/g,''),'SUMMARY:'+X(e[2]),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+X(e[2]),'TRIGGER:PT9H','END:VALARM','END:VEVENT']),'END:VCALENDAR'].map(fold).join('\r\n')+'\r\n';
  if(!dl){say('이 화면에서는 파일을 저장할 수 없습니다.');return}try{await dl.save({filename:'cardtech.ics',data:t});say('파일을 열어 캘린더에 추가하면 당일 오전 9시에 알림이 옵니다. 날짜가 바뀌면 다시 받아 주세요.')}catch{say('파일을 저장하지 않았습니다.')}};
